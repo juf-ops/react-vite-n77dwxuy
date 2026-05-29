@@ -125,6 +125,34 @@ export default function App() {
 
     return people.every((person) => !busy[person]?.[key]);
   });
+  const rankedDates = dates
+  .map((date) => {
+    const key = dateKey(date);
+
+    const busyPeople = people.filter(
+      (person) => busy[person]?.[key]
+    );
+
+    const freePeople = people.filter(
+      (person) => !busy[person]?.[key]
+    );
+
+    return {
+      date,
+      key,
+      freeCount: freePeople.length,
+      busyCount: busyPeople.length,
+      freePeople,
+      busyPeople
+    };
+  })
+  .sort((a, b) => {
+    if (b.freeCount !== a.freeCount) {
+      return b.freeCount - a.freeCount;
+    }
+  
+    return a.date - b.date;
+  });
 
   return (
     <div
@@ -184,7 +212,49 @@ export default function App() {
             ))}
           </div>
         </div>
+        <div
+  style={{
+    background: "white",
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 20
+  }}
+>
+  <h2>Ranking de mejores días</h2>
 
+  {rankedDates.slice(0, 20).map((item, index) => (
+    <div
+      key={item.key}
+      style={{
+        padding: 14,
+        marginBottom: 10,
+        borderRadius: 12,
+        background: index < 3 ? "#dcfce7" : "#f9fafb",
+        border: "1px solid #e5e7eb"
+      }}
+    >
+      <strong>
+        #{index + 1} — {formatDate(item.date)}
+      </strong>
+
+      <div>
+        {item.freeCount} de {people.length} personas libres
+      </div>
+
+      {item.busyPeople.length > 0 && (
+        <div
+          style={{
+            fontSize: 13,
+            color: "#666",
+            marginTop: 5
+          }}
+        >
+          Ocupados: {item.busyPeople.join(", ")}
+        </div>
+      )}
+    </div>
+  ))}
+</div>
         <div
           style={{
             background: "white",
